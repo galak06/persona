@@ -13,7 +13,11 @@ bring readers to a live post on dogfoodandfun.com. Read
 - Content calendar rows with Status Live and no Social rows yet.
 - Carousel drafts already in the project files (`drafts/ig-<slug>/`).
 - The Facebook groups tracker (`facebook_groups_tracker.xlsx`) and its rules
-  column.
+  column, and `data/db/groups.db` in the brand folder.
+- Brand voice for captions: `brand_voice_guide.md` and the campaign hooks,
+  CTAs and teasers in `brand.json` (no "New on the blog" or "Check out"
+  openers; link in the first comment). Media: `data/media/content_carousels/`
+  and the Nalla reference photo in `images/`.
 
 ## Per live post
 
@@ -50,5 +54,6 @@ Postiz post link. Never use type "now" or "schedule" yourself.
 
 ## Limits
 
-No likes, comments, follows or DMs from automation. Never touch Padushka
+No likes, comments, follows or DMs from automation. The old engager and
+comment-poster launchd jobs stay off unless Gil approves them in Notion. Never touch Padushka
 channels in the shared Postiz queue.

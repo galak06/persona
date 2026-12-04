@@ -49,18 +49,48 @@ Backlog → In progress → Verifying → Needs approval → Approved → Live, 
 - The chief applies an Approved row only if `dff_precheck.py --expect-revision`
   still matches. A mismatch sends the row back to Verifying.
 
-## Brand voice and honesty (from post_instructions.md)
+## Brand voice and honesty
 
-- The author is "Nalla's Dad", a software engineer and dog owner. Never a vet,
-  nutritionist or expert. Nalla is a Beagle mix.
-- No invented tests, trials, stats, readers, quotes or people. A first-hand
-  claim needs a Notion note from Gil that it happened.
+Source files, in this order when they disagree (all in
+`app/brands/dogfoodandfun/data/config/` on the Mac):
+
+1. `nalla_facts.md`: the canonical facts. Nalla is a fluffy shepherd mix, about
+   50 lb. Never a Beagle or any other breed, never another weight. No city or
+   country: the audience is the USA and Canada. Diet and gear are not recorded
+   yet, so posts stay general on both until Gil fills them in.
+2. `nalla_test_log.md`: the only source for "I tested", "Nalla tried", counts,
+   costs and durations. Only `Status: confirmed` entries count. Anything else
+   becomes `[OWNER: add result]` in the draft.
+3. `brand_longform_voice_guide.md` for posts, `brand_voice_guide.md` for social
+   captions and comments. Both ban medical framing, absolute health claims and
+   credential claims; the long-form guide also bans AI-tell words (delve,
+   robust, comprehensive, "It's not just X, it's Y") and time-anchored openers.
+4. `content_rules.json` and `citation_sources.json` (allowed source domains).
+5. The older `post_instructions.md` in the site repo, only where it does not
+   conflict. It still says Beagle mix and Tel Aviv, and its Amazon disclosure
+   line is out of date: ignore those parts.
+
+Also:
+
 - No Bible quotes or religious sections. No "Ultimate Guide", "Vet's
   Perspective", "Expert Advice", "Nutritionist Approved".
 - Recipes: no canine-toxic ingredients; flag salt, bouillon, broth and fat
-  amounts. Credit any source recipe and never present it as Nalla's.
-- Every post carries the affiliate disclosure block. Health and research claims
-  link a primary source.
+  amounts. Never scrape recipes (`scrape_sites.json` must stay disabled); credit
+  any source recipe and never present it as Nalla's.
+- Every post carries the generic affiliate disclosure block. The Amazon
+  Associates account closed on 2026-10-10, so "As an Amazon Associate" lines and
+  the `dogfoodfun01-20` / `dogfoodandfun01-20` tags must not be added again.
+- Health and research claims link a primary source from `citation_sources.json`.
+
+## Existing automations
+
+The brand folder has 24 launchd jobs from the persona pipeline (auto-drafter,
+content-publish, recipe-publisher, social-posts-release, fb and ig engagers,
+comment poster, group distribute and more). Most stopped writing logs on
+2026-10-04; `wp_ideas_drafter` still runs and fails every time on the database
+connection. The chief owns these: none that publishes, posts or comments may be
+re-enabled without an Approved row, and the chief lists their state in the
+first weekly report.
 
 ## Logging
 

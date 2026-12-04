@@ -17,7 +17,11 @@ Read `docs/agents/dogfoodandfun/shared-rules.md` first and log an Agent runs row
 3. Then read it yourself, focused on the script's warnings and on what a
    script cannot judge:
    - Every first-hand claim ("we tested", "Nalla ate", numbers of weeks or
-     trials) has Gil's confirmation in Notion; otherwise it must be rewritten.
+     trials) matches a confirmed entry in `nalla_test_log.md`; every Nalla fact
+     matches `nalla_facts.md` (shepherd mix, about 50 lb, no city). Otherwise it
+     must be rewritten.
+   - The long-form voice guide: no banned AI-tell words, no time-anchored opener,
+     at least two points of honest friction.
    - Health or nutrition claims link a primary source (FDA, AAFCO, a study).
    - Recipe amounts are sane for a dog (no bouillon cubes, added salt, large fat
      amounts); a source recipe is credited, not passed off as Nalla's.

@@ -55,6 +55,22 @@ _BANNED_PHRASES: dict[str, str] = {
     "moment of reflection": "no religious 'Moment of Reflection' sections",
     "as a pet professional": "the author is not a pet professional",
 }
+# Canonical facts (brands/dogfoodandfun/data/config/nalla_facts.md): Nalla is a
+# ~50 lb shepherd mix, no city is named, and the Amazon account closed 2026-10-10.
+_FACT_ERRORS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bbeagle\b", re.I), "Nalla is a shepherd mix, never a Beagle"),
+    (re.compile(r"\btel aviv\b|\bisrael\b", re.I), "no city or country is named"),
+    (re.compile(r"as an amazon associate", re.I), "Amazon Associates line (account closed)"),
+    (re.compile(r"tag=dogfood(and)?fun01-20", re.I), "dead Amazon affiliate tag"),
+)
+# AI-tell words banned by brand_longform_voice_guide.md: warned, not failed.
+_AI_TELL_RE = re.compile(
+    r"\b(delve|tapestry|testament|beacon|pivotal|paramount|myriad|plethora|robust|"
+    r"seamless|holistic|realm|underscore|game-changer|deep dive|treasure trove|"
+    r"multifaceted|meticulous|embark|invaluable|unwavering|ever-evolving|furthermore|"
+    r"moreover|in conclusion|it'?s worth noting)\b",
+    re.I,
+)
 _BIBLE_RE = re.compile(r"\b(proverbs|psalms?|scripture|bible verse)\b", re.IGNORECASE)
 _AI_ALT_RE = re.compile(
     r"alt\s*=\s*\"[^\"]*(chatgpt|gemini|dall-?e|midjourney|ai[- ]generated)[^\"]*\"",
@@ -183,6 +199,12 @@ def _check_voice(title: str, content: str, result: PrecheckResult) -> None:
         match = pattern.search(text)
         if match:
             result.warnings.append(f"{label} needs a source or a rewrite: '{match.group(0)}'")
+    for pattern, reason in _FACT_ERRORS:
+        if pattern.search(text) or pattern.search(content):
+            result.failures.append(reason)
+    tells = sorted({m.group(0).lower() for m in _AI_TELL_RE.finditer(text)})
+    if tells:
+        result.warnings.append(f"AI-tell words from the voice guide: {', '.join(tells)}")
     if _FLOAT_AMOUNT_RE.search(text):
         result.failures.append("scraper float amount (e.g. 0.33333334326744)")
 

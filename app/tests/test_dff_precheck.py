@@ -101,3 +101,17 @@ def test_long_title_and_meta_fail() -> None:
 def test_revision_changes_when_content_changes() -> None:
     assert revision("t", "a", "m") != revision("t", "b", "m")
     assert revision("t", "a", "m") == precheck("t", "a", "m").revision
+
+
+def test_wrong_nalla_facts_and_dead_amazon_line_fail() -> None:
+    extra = "<p>Nalla, our Beagle in Tel Aviv.</p><p>As an Amazon Associate, I earn.</p>"
+    failures = precheck("Treats", _recipe(["oats"], extra), META).failures
+    assert any("Beagle" in f for f in failures)
+    assert any("city" in f for f in failures)
+    assert any("Amazon" in f for f in failures)
+
+
+def test_ai_tell_words_are_warned() -> None:
+    result = precheck("Treats", _recipe(["oats"], "<p>Let's delve into a robust plan.</p>"), META)
+    assert result.passed
+    assert any("delve" in w and "robust" in w for w in result.warnings)
