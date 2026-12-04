@@ -1,0 +1,284 @@
+{
+  "name": "Blog Post → Social Media Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "event": "post_published",
+        "options": {}
+      },
+      "id": "node-wp-trigger",
+      "name": "WordPress Trigger",
+      "type": "n8n-nodes-base.wordpressTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "credentials": {
+        "wordpressApi": {
+          "id": "1",
+          "name": "WordPress API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "postId": "={{ $json.id }}",
+        "options": {}
+      },
+      "id": "node-wp-get-post",
+      "name": "Get Post Details",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [470, 300],
+      "credentials": {
+        "wordpressApi": {
+          "id": "1",
+          "name": "WordPress API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "claude-sonnet-4-6",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are Nalla's Dad, a relatable dog owner who runs dogfoodandfun.com. Write casual, fun Instagram captions in first person. Never sound like a brand. Always end with a question for followers."
+            },
+            {
+              "role": "user",
+              "content": "Write an Instagram caption for this blog post: Title: {{ $json.title.rendered }} | Summary: {{ $json.excerpt.rendered }} | URL: {{ $json.link }}. Include 6-8 relevant hashtags at the end. Max 300 characters before hashtags."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 500,
+          "temperature": 0.8
+        }
+      },
+      "id": "node-claude-instagram",
+      "name": "Claude — Instagram Caption",
+      "type": "@n8n/n8n-nodes-langchain.anthropicChat",
+      "typeVersion": 1,
+      "position": [700, 140],
+      "credentials": {
+        "anthropicApi": {
+          "id": "2",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "claude-sonnet-4-6",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are Nalla's Dad, a relatable dog owner who runs dogfoodandfun.com. Write engaging Facebook posts in first person. Sound like a friend sharing something useful, not a marketer. Keep it conversational."
+            },
+            {
+              "role": "user",
+              "content": "Write a Facebook post for this blog post: Title: {{ $json.title.rendered }} | Summary: {{ $json.excerpt.rendered }} | URL: {{ $json.link }}. Facebook audiences prefer slightly longer posts. Include the URL at the end. Target 150-200 words. No hashtags."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 600,
+          "temperature": 0.7
+        }
+      },
+      "id": "node-claude-facebook",
+      "name": "Claude — Facebook Post",
+      "type": "@n8n/n8n-nodes-langchain.anthropicChat",
+      "typeVersion": 1,
+      "position": [700, 300],
+      "credentials": {
+        "anthropicApi": {
+          "id": "2",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "claude-sonnet-4-6",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are Nalla's Dad, a relatable dog owner who runs dogfoodandfun.com. Write short, punchy spoken scripts for Instagram Reels. Sound natural, like you're talking to a friend. No filler words."
+            },
+            {
+              "role": "user",
+              "content": "Write a 30-second spoken Reel script for this blog post topic: {{ $json.title.rendered }}. Hook in first 3 words. No filler words. Conversational Nalla's Dad voice. End with a CTA to visit dogfoodandfun.com. Format as: [HOOK] [MAIN POINT] [CTA]"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 400,
+          "temperature": 0.8
+        }
+      },
+      "id": "node-claude-reel",
+      "name": "Claude — Reel Script",
+      "type": "@n8n/n8n-nodes-langchain.anthropicChat",
+      "typeVersion": 1,
+      "position": [700, 460],
+      "credentials": {
+        "anthropicApi": {
+          "id": "2",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd') }}",
+            "Post Title": "={{ $('Get Post Details').item.json.title.rendered }}",
+            "Post URL": "={{ $('Get Post Details').item.json.link }}",
+            "Instagram Caption": "={{ $('Claude — Instagram Caption').item.json.message }}",
+            "Facebook Post": "={{ $('Claude — Facebook Post').item.json.message }}",
+            "Reel Script": "={{ $('Claude — Reel Script').item.json.message }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-sheets",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [960, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "#content-pipeline",
+        "text": "=📝 New blog post published: *{{ $('Get Post Details').item.json.title.rendered }}*\n\n🔗 {{ $('Get Post Details').item.json.link }}\n\n📸 Instagram caption, Facebook post, and Reel script have been generated and saved to the content calendar sheet. Review before scheduling.",
+        "options": {}
+      },
+      "id": "node-slack",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1180, 300],
+      "credentials": {
+        "slackApi": {
+          "id": "4",
+          "name": "Slack API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WordPress Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Post Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Post Details": {
+      "main": [
+        [
+          {
+            "node": "Claude — Instagram Caption",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claude — Facebook Post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claude — Reel Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude — Instagram Caption": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude — Facebook Post": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude — Reel Script": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "social-media",
+      "createdAt": "2026-04-12T00:00:00.000Z",
+      "updatedAt": "2026-04-12T00:00:00.000Z"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-04-12T00:00:00.000Z",
+  "versionId": "1"
+}

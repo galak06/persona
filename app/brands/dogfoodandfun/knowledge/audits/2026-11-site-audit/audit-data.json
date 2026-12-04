@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "health_score": 58,
+    "health_score_note": "Weighted over covered categories only (technical, content, schema, performance, AI search). On-page and images were not scored by a dedicated agent. Estimate, not a measured score.",
+    "business_type": "Publisher / affiliate content (dog food reviews, recipes, training guides)",
+    "top_findings": [
+      "Scraped recipes presented as first-hand experience (content C1, SXO-03; source match to verify)",
+      "Unsafe recipe amounts: bouillon, added salt, 10 tbsp bacon fat (content C5)",
+      "Trust claims contradicted by the site (3+ years, peer-reviewed sourcing, personally tested) (content C3)",
+      "Duplicate Article schema with conflicting authors on every post (schema, GEO F4)",
+      "Self-serving aggregateRating on cooling-vest product markup (schema High)"
+    ],
+    "quick_wins": [
+      "Remove duplicate Article schema emitter",
+      "Exclude elementor_library from sitemap and index",
+      "Noindex tag archives and drop post_tag sitemap",
+      "Return real 404 for /page/999/ soft-404",
+      "Replace templated meta descriptions"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 82,
+      "what_works": ["All 187 non-redirecting URLs 200, index/follow, self-canonical", "Security headers present", "Clean redirects for most variants"],
+      "findings": [
+        {"title": "Elementor template URLs in sitemap", "severity": "High", "description": "Three ?elementor_library= URLs 301 to homepage", "recommendation": "Exclude and noindex elementor_library post type"},
+        {"title": "Soft-404 pagination trap", "severity": "High", "description": "/page/999/ returns 200 with homepage title", "recommendation": "Return real 404"},
+        {"title": "Malformed homepage title", "severity": "Medium", "description": "Doubled brand and double-encoded ampersand", "recommendation": "Plain & and single brand"},
+        {"title": "Long titles truncated", "severity": "Medium", "description": "28 of 190 titles over 65 characters", "recommendation": "Shorten titles at generation"}
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 38,
+      "what_works": ["Methodology page is strong", "Plain-English readability", "FAQ coverage"],
+      "findings": [
+        {"title": "Scraped recipes presented as first-hand", "severity": "Critical", "description": "21 community recipes with source dog names and wording; invented verdicts", "recommendation": "Credit and adapt, or unpublish; verify source match first"},
+        {"title": "Unsafe recipe amounts", "severity": "Critical", "description": "Bouillon, added salt, 10 tbsp bacon fat on four posts", "recommendation": "Rewrite to match no-salt guidance"},
+        {"title": "Contradicted trust claims", "severity": "Critical", "description": "3+ years data, peer-reviewed sourcing, personally tested", "recommendation": "Correct or remove claims"},
+        {"title": "Templated, truncated meta descriptions", "severity": "High", "description": "51 of 69 cut mid-sentence", "recommendation": "Write real descriptions"},
+        {"title": "Bulk dateModified bumps", "severity": "High", "description": "68 of 69 posts show 2026-11-16 vs visible dates", "recommendation": "Stop bulk update touching dateModified"},
+        {"title": "Health posts without sources", "severity": "High", "description": "FDA recall post and research posts with no outbound links", "recommendation": "Link primary sources"}
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 52,
+      "what_works": ["All JSON-LD blocks parse", "FAQ and Organization present"],
+      "findings": [
+        {"title": "Duplicate Article entities", "severity": "Critical", "description": "Three Article-type entities per post with conflicting authors", "recommendation": "Single Person @id with sameAs"},
+        {"title": "Incomplete Recipe markup", "severity": "Critical", "description": "Missing image, empty ingredients on one recipe, unitless yield", "recommendation": "Complete required Recipe fields"},
+        {"title": "Self-serving review rating", "severity": "High", "description": "aggregateRating from author's own review", "recommendation": "Remove aggregateRating"}
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 58,
+      "what_works": ["TTFB ~44 ms", "Small total JS (~47 KB compressed)"],
+      "findings": [
+        {"title": "Oversized homepage images", "severity": "High", "description": "FIFU 1.89 MB and badge 1.59 MB, no dimensions", "recommendation": "Resize, srcset, width/height"},
+        {"title": "Lazy-loaded likely-LCP image", "severity": "High", "description": "Featured image lazy-loaded with no preload", "recommendation": "Eager-load and fetchpriority if above fold"},
+        {"title": "Render-blocking CSS and fonts", "severity": "Medium", "description": "Six stylesheets, Google Fonts, 100 KB inline CSS", "recommendation": "Defer non-critical CSS"}
+      ],
+      "note": "All lab estimates. No field data (PSI rate-limited, no CrUX key)."
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 58,
+      "what_works": ["Server-rendered", "All AI user agents return 200", "llms.txt well formed"],
+      "findings": [
+        {"title": "No source citations in research posts", "severity": "High", "description": "Zero outbound links in two research posts", "recommendation": "Add primary-source links"},
+        {"title": "Weak author identity", "severity": "High", "description": "Pseudonymous author, no sameAs", "recommendation": "Named author with profiles"},
+        {"title": "Thin off-site presence", "severity": "High", "description": "Only Facebook and Instagram linked", "recommendation": "Link Pinterest, add YouTube/Reddit"}
+      ]
+    },
+    {
+      "name": "Agent Readiness",
+      "score": 68,
+      "note": "Manual estimate from raw HTML; Lighthouse Agentic Browsing not measured.",
+      "findings": [
+        {"title": "Disallow rule blocks JSON discovery", "severity": "Medium", "description": "Disallow: /*.json$ applies to all agents", "recommendation": "Narrow the rule"},
+        {"title": "Unlabeled newsletter input", "severity": "Medium", "description": "Placeholder only", "recommendation": "Add label"}
+      ]
+    },
+    {
+      "name": "Search Experience (SXO)",
+      "score": 44,
+      "findings": [
+        {"title": "No named-brand reviews hub", "severity": "Critical", "description": "Head query pages not matched by SERP page types", "recommendation": "Build reviews hub with named brands"},
+        {"title": "Recipe archive lacks structure", "severity": "High", "description": "No H1, intro, meal/treat split", "recommendation": "Add H1, intro, filters"}
+      ]
+    },
+    {
+      "name": "Sitemap",
+      "score": 72,
+      "findings": [
+        {"title": "Bulk lastmod on posts", "severity": "Medium", "description": "67 of 69 posts share one lastmod", "recommendation": "Fix re-save automation"},
+        {"title": "Tag archives indexed", "severity": "Medium", "description": "100 tags for 69 posts", "recommendation": "Noindex tags"}
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {"name": "Phase 1: Critical Fixes", "timeframe": "Week 1", "items": ["Unpublish or credit scraped recipes", "Fix unsafe recipe amounts", "Remove scraper artifacts", "Remove self-serving rating", "Correct contradicted trust claims"]},
+      {"name": "Phase 2: High-Impact Improvements", "timeframe": "Weeks 2-3", "items": ["Collapse duplicate Article schema", "Complete Recipe schema", "Replace templated meta descriptions", "Stop bulk dateModified bumps", "Exclude elementor_library", "Real 404 for soft-404 pagination", "Add sources to health posts", "Build reviews hub", "Define author identity"]},
+      {"name": "Phase 3: Content & Authority", "timeframe": "Month 2", "items": ["Noindex tags", "Fix homepage title and long titles", "Image weight and render blocking", "Comparison tables and original photos", "Name competing services in reviews"]},
+      {"name": "Phase 4: Monitoring & Iteration", "timeframe": "Ongoing", "items": ["Run CWV field data via PSI/CrUX once quota or key available", "Rerun full audit after Phase 1-2", "Off-site presence and sameAs links"]}
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

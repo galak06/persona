@@ -16,9 +16,8 @@ node_modules/
 **/state/telegram_config.json
 app/.claude/state/
 
-# Brand runtime data (local only)
-/app/brands/dogfoodandfun/
-/app/brands/dogfoodandfun
+# Brand runtime data (local only). The DogFoodAndFun agent team is the one
+# tracked part of the brand folder: see app/.gitignore.
 /tools/
 post_instructions.md
 CLAUDE.md

@@ -7,7 +7,18 @@
 # Brand-specific config (lives in BRAND_DIR, not in this repo)
 config.json
 brand.json
-brands/
+brands/*
+# DogFoodAndFun's own agent team is tracked; the rest of the brand folder
+# (.env, data, state, logs) stays local.
+!brands/dogfoodandfun/
+brands/dogfoodandfun/*
+!brands/dogfoodandfun/agents/
+!brands/dogfoodandfun/knowledge/
+!brands/dogfoodandfun/.env.example
+!brands/dogfoodandfun/.claude/
+brands/dogfoodandfun/.claude/*
+!brands/dogfoodandfun/.claude/agents/
+!brands/dogfoodandfun/.claude/skills/
 !tests/fixtures/ci_brand/config.json
 
 # Runtime state (gitignored — lives in BRAND_DIR/state/)
